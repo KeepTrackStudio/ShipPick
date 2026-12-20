@@ -70,7 +70,7 @@ describe('mapAuthError', () => {
 });
 
 describe('validateProfileForm', () => {
-  const validProfile = { displayName: '오유찬', bio: '1인 개발자', websiteUrl: '' };
+  const validProfile = { displayName: '홍길동', bio: '1인 개발자', websiteUrl: '' };
 
   it('accepts a minimal valid profile without a website', () => {
     expect(validateProfileForm(validProfile)).toEqual({});

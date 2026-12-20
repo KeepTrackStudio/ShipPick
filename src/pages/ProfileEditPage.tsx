@@ -287,7 +287,7 @@ export function ProfileEditPage() {
               setDisplayName(e.target.value);
               clearError('displayName');
             }}
-            placeholder="예: 오유찬 / KeepTrackStudio"
+            placeholder="예: 홍길동 / KeepTrackStudio"
             autoComplete="name"
             aria-invalid={Boolean(errors.displayName)}
           />
