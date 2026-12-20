@@ -51,7 +51,7 @@ export function EditServicePage() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, id, reloadTick]);
+  }, [authLoading, user?.id, id, reloadTick]);
 
   async function handleSubmit(payload: ServicePayload) {
     if (!user || !id) throw new Error('로그인이 필요해요. 다시 로그인한 뒤 시도해 주세요.');

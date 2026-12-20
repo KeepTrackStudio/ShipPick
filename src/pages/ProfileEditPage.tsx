@@ -94,11 +94,11 @@ export function ProfileEditPage() {
       setAvatarUrl(typeof metaAvatar === 'string' && metaAvatar ? metaAvatar : null);
     }
     setLoading(false);
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!authLoading && user) void loadProfile();
-  }, [authLoading, user, loadProfile, reloadTick]);
+  }, [authLoading, user?.id, loadProfile, reloadTick]);
 
   function clearError(key: keyof ProfileFormErrors) {
     setErrors((prev) => {

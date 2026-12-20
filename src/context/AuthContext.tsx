@@ -37,7 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
-      setUser(session?.user ?? null);
+      const nextUser = session?.user ?? null;
+      // Keep the same user object while the user id is unchanged so token refresh
+      // events (e.g. after switching tabs) do not re-trigger data-loading effects
+      // and wipe in-progress form edits.
+      setUser((prev) => (prev?.id === nextUser?.id ? prev : nextUser));
       setLoading(false);
     });
 

@@ -46,11 +46,11 @@ export function DashboardPage() {
     }
     setServices((data ?? []) as ServiceWithCategory[]);
     setLoading(false);
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!authLoading && user) void load();
-  }, [authLoading, user, load, reloadTick]);
+  }, [authLoading, user?.id, load, reloadTick]);
 
   async function confirmDelete() {
     if (!deleteTarget || !user || deleting) return;
