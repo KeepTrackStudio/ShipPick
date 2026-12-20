@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mapAuthError, normalizePlatforms, validateServiceForm } from './validation';
+import {
+  mapAuthError,
+  normalizePlatforms,
+  validateProfileForm,
+  validateServiceForm,
+} from './validation';
 
 const valid = {
   name: 'ShipPick',
@@ -61,5 +66,31 @@ describe('mapAuthError', () => {
   it('explains duplicate URLs', () => {
     expect(mapAuthError('duplicate key value (23505)')).toContain('URL');
     expect(mapAuthError('network error')).toBe('network error');
+  });
+});
+
+describe('validateProfileForm', () => {
+  const validProfile = { displayName: '오유찬', bio: '1인 개발자', websiteUrl: '' };
+
+  it('accepts a minimal valid profile without a website', () => {
+    expect(validateProfileForm(validProfile)).toEqual({});
+  });
+
+  it('requires a non-blank display name', () => {
+    expect(validateProfileForm({ ...validProfile, displayName: '   ' }).displayName).toBeTruthy();
+  });
+
+  it('enforces the 40-character name and 200-character bio limits', () => {
+    expect(validateProfileForm({ ...validProfile, displayName: '가'.repeat(40) }).displayName).toBeUndefined();
+    expect(validateProfileForm({ ...validProfile, displayName: '가'.repeat(41) }).displayName).toBeTruthy();
+    expect(validateProfileForm({ ...validProfile, bio: '가'.repeat(200) }).bio).toBeUndefined();
+    expect(validateProfileForm({ ...validProfile, bio: '가'.repeat(201) }).bio).toBeTruthy();
+  });
+
+  it('only accepts http(s) website URLs when provided', () => {
+    expect(validateProfileForm({ ...validProfile, websiteUrl: 'https://shippick.pages.dev' }).websiteUrl).toBeUndefined();
+    expect(validateProfileForm({ ...validProfile, websiteUrl: 'http://example.com' }).websiteUrl).toBeUndefined();
+    expect(validateProfileForm({ ...validProfile, websiteUrl: 'example.com' }).websiteUrl).toBeTruthy();
+    expect(validateProfileForm({ ...validProfile, websiteUrl: 'javascript:alert(1)' }).websiteUrl).toBeTruthy();
   });
 });

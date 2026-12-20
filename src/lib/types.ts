@@ -73,6 +73,17 @@ export interface AdminStats {
   users_total: number;
 }
 
+/** Developer profile (schema.sql §12). One row per auth user. */
+export interface Profile {
+  id: string;
+  display_name: string;
+  bio: string;
+  website_url: string | null;
+  avatar_url: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
 /** Payload sent to `services` insert or `update_my_service` RPC. */
 export interface ServicePayload {
   name: string;

@@ -12,6 +12,8 @@ import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { SubmitPage } from './pages/SubmitPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditServicePage } from './pages/EditServicePage';
+import { ProfilePage } from './pages/ProfilePage';
+import { ProfileEditPage } from './pages/ProfileEditPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import { TermsPage } from './pages/TermsPage';
@@ -49,7 +51,9 @@ export default function App() {
                   <Route path="/s/:slug" element={<ServiceDetailPage />} />
                   <Route path="/submit" element={<SubmitPage />} />
                   <Route path="/me" element={<DashboardPage />} />
+                  <Route path="/me/profile" element={<ProfileEditPage />} />
                   <Route path="/me/services/:id/edit" element={<EditServicePage />} />
+                  <Route path="/u/:id" element={<ProfilePage />} />
                   <Route path="/auth/callback" element={<AuthCallbackPage />} />
                   <Route path="/admin" element={<AdminPage />} />
                   <Route path="/terms" element={<TermsPage />} />

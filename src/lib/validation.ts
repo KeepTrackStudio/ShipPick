@@ -72,6 +72,41 @@ export function validateServiceForm(input: ServiceFormInput): ServiceFormErrors 
   return errors;
 }
 
+export const PROFILE_LIMITS = {
+  displayName: 40,
+  bio: 200,
+} as const;
+
+export interface ProfileFormInput {
+  displayName: string;
+  bio: string;
+  websiteUrl: string;
+}
+
+export type ProfileFormErrors = Partial<Record<keyof ProfileFormInput, string>>;
+
+/** Client-side validation for the developer profile editor (/me/profile). */
+export function validateProfileForm(input: ProfileFormInput): ProfileFormErrors {
+  const errors: ProfileFormErrors = {};
+  const displayName = input.displayName.trim();
+  const websiteUrl = input.websiteUrl.trim();
+
+  if (!displayName) errors.displayName = '이름을 입력해 주세요.';
+  else if (displayName.length > PROFILE_LIMITS.displayName) {
+    errors.displayName = `이름은 ${PROFILE_LIMITS.displayName}자 이하로 입력해 주세요.`;
+  }
+
+  if (input.bio.length > PROFILE_LIMITS.bio) {
+    errors.bio = `소개는 ${PROFILE_LIMITS.bio}자 이하로 입력해 주세요.`;
+  }
+
+  if (websiteUrl && !isHttpUrl(websiteUrl)) {
+    errors.websiteUrl = 'http:// 또는 https://로 시작하는 올바른 주소를 입력해 주세요.';
+  }
+
+  return errors;
+}
+
 export function normalizePlatforms(platforms: string[]): string[] {
   const allowed = new Set<string>(PLATFORM_OPTIONS);
   return Array.from(new Set(platforms.filter((p) => allowed.has(p))));

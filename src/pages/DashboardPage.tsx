@@ -6,7 +6,7 @@ import { ServiceLogo } from '../components/ServiceLogo';
 import { StatusBadge } from '../components/StatusBadge';
 import { EmptyState, ErrorBanner } from '../components/EmptyState';
 import { PageLoading } from '../components/Spinner';
-import { EditIcon, PlusIcon, TrashIcon } from '../components/icons';
+import { EditIcon, ExternalIcon, PlusIcon, TrashIcon } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { supabase } from '../lib/supabase';
@@ -144,10 +144,20 @@ export function DashboardPage() {
             {displayName}님이 등록한 서비스 {formatNumber(services.length)}개를 관리하고 있어요.
           </p>
         </div>
-        <Link to="/submit" className="btn btn-coral">
-          <PlusIcon size={17} />
-          새 서비스 등록
-        </Link>
+        <div className="page-head-actions">
+          <Link to="/me/profile" className="btn btn-outline">
+            <EditIcon size={16} />
+            프로필 편집
+          </Link>
+          <Link to={`/u/${user.id}`} className="btn btn-outline">
+            <ExternalIcon size={15} />
+            내 프로필 보기
+          </Link>
+          <Link to="/submit" className="btn btn-coral">
+            <PlusIcon size={17} />
+            새 서비스 등록
+          </Link>
+        </div>
       </header>
 
       {error ? <ErrorBanner message={error} onRetry={() => setReloadTick((t) => t + 1)} /> : null}

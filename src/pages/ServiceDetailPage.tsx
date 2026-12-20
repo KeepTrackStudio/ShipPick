@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import { ServiceLogo } from '../components/ServiceLogo';
+import { ProfileAvatar } from '../components/ProfileAvatar';
 import { EmptyState, ErrorBanner } from '../components/EmptyState';
 import { Modal } from '../components/Modal';
-import { GoogleIcon, HeartIcon, ShareIcon, FlagIcon, ExternalIcon, AlertIcon } from '../components/icons';
+import { GoogleIcon, HeartIcon, ShareIcon, FlagIcon, ExternalIcon, AlertIcon, EditIcon, ArrowRightIcon } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { copyTextToClipboard } from '../lib/clipboard';
 import { supabase } from '../lib/supabase';
-import type { ServiceWithCategory } from '../lib/types';
+import type { Profile, ServiceWithCategory } from '../lib/types';
 import { displayUrl, formatDateLong, formatNumber, isHttpUrl, platformLabel, pricingLabel } from '../lib/utils';
 import { getVisitorToken } from '../lib/visitor';
 import { LIMITS } from '../lib/validation';
@@ -30,6 +31,9 @@ export function ServiceDetailPage() {
   const { showToast } = useToast();
 
   const [service, setService] = useState<ServiceWithCategory | null>(null);
+  const [ownerProfile, setOwnerProfile] = useState<
+    Pick<Profile, 'id' | 'display_name' | 'avatar_url'> | null
+  >(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +69,7 @@ export function ServiceDetailPage() {
       setError(null);
       setNotFound(false);
       setService(null);
+      setOwnerProfile(null);
       setRelated([]);
       setLiked(false);
       setLightbox(null);
@@ -92,6 +97,18 @@ export function ServiceDetailPage() {
       setService(svc);
       setLikesCount(svc.likes_count);
       setLoading(false);
+
+      // The maker's profile is optional: if it fails or has no row, the existing maker info still shows.
+      supabase
+        .from('profiles')
+        .select('id, display_name, avatar_url')
+        .eq('id', svc.owner_id)
+        .maybeSingle()
+        .then(({ data: profileRow, error: profileErr }) => {
+          if (!cancelled && !profileErr && profileRow) {
+            setOwnerProfile(profileRow as Pick<Profile, 'id' | 'display_name' | 'avatar_url'>);
+          }
+        });
 
       if (viewedRef.current !== svc.id) {
         viewedRef.current = svc.id;
@@ -289,6 +306,10 @@ export function ServiceDetailPage() {
   const shots = (service.screenshots ?? []).filter((src) => typeof src === 'string' && src.length > 0);
   const makerSns = service.maker_sns?.trim() ?? '';
   const activeShot = lightbox !== null ? shots[lightbox] : null;
+  const isOwner = Boolean(user && user.id === service.owner_id);
+  const makerTeam = service.maker_name?.trim() ?? '';
+  const makerDisplayName = makerTeam || ownerProfile?.display_name?.trim() || '개발자';
+  const ownerProfileHref = `/u/${service.owner_id}`;
 
   return (
     <div className="container page detail-page">
@@ -352,6 +373,12 @@ export function ServiceDetailPage() {
               <ShareIcon size={17} />
               공유
             </button>
+            {isOwner ? (
+              <Link to={`/me/services/${service.id}/edit`} className="btn btn-outline detail-edit">
+                <EditIcon size={16} />
+                수정
+              </Link>
+            ) : null}
             <button type="button" className="btn btn-ghost detail-report" onClick={openReport}>
               <FlagIcon size={16} />
               신고
@@ -392,7 +419,26 @@ export function ServiceDetailPage() {
             <dl className="info-list">
               <div>
                 <dt>개발자 / 팀</dt>
-                <dd>{service.maker_name?.trim() || '미입력'}</dd>
+                <dd className="maker-cell">
+                  {makerTeam || ownerProfile ? (
+                    <Link to={ownerProfileHref} className="maker-link">
+                      {ownerProfile ? (
+                        <ProfileAvatar
+                          name={makerDisplayName}
+                          avatarUrl={ownerProfile.avatar_url}
+                          size={28}
+                        />
+                      ) : null}
+                      <span>{makerDisplayName}</span>
+                    </Link>
+                  ) : (
+                    '미입력'
+                  )}
+                  <Link to={ownerProfileHref} className="profile-link">
+                    프로필 보기
+                    <ArrowRightIcon size={14} />
+                  </Link>
+                </dd>
               </div>
               <div>
                 <dt>SNS · 링크</dt>
