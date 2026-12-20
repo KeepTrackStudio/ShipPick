@@ -144,6 +144,10 @@ export function HomePage() {
             <p className="hero-sub">
               1인 개발자부터 작은 스타트업까지, 새로운 서비스와 아이디어가 모이는 공간.
             </p>
+            <p className="hero-promo">
+              <span className="hero-promo-dot" aria-hidden="true" />
+              12월 31일까지 서비스 등록 무료
+            </p>
             <div className="hero-cta">
               <Link to="/browse" className="btn btn-primary btn-lg">
                 서비스 둘러보기

@@ -114,7 +114,7 @@ export function SubmitPage() {
         <p className="eyebrow">SUBMIT</p>
         <h1>내 서비스 등록</h1>
         <p className="page-sub">
-          만든 서비스를 ShipPick에 소개해 보세요. 등록은 무료이고, 관리자 확인 후 공개돼요.
+          만든 서비스를 ShipPick에 소개해 보세요. 12월 31일까지 무료로 등록할 수 있고, 관리자 확인 후 공개돼요.
         </p>
       </header>
 
