@@ -64,7 +64,7 @@ export function SubmitPage() {
       <div className="container page">
         <LoginGate
           title="서비스를 등록하려면 로그인이 필요해요"
-          description="Google 계정으로 로그인하면 만든 서비스를 등록하고 조회수·좋아요를 확인할 수 있어요. 등록과 이용은 무료예요."
+          description="Google 계정으로 로그인하면 만든 서비스를 등록하고 조회수·좋아요를 확인할 수 있어요. 12월 31일까지 무료로 등록할 수 있어요."
           returnTo="/submit"
         />
       </div>
