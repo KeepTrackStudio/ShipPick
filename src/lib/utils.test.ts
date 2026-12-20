@@ -5,6 +5,7 @@ import {
   findUrlDuplicates,
   formatDate,
   formatDateLong,
+  formatDateTime,
   formatNumber,
   getHostname,
   getImageExtension,
@@ -33,6 +34,14 @@ describe('KST date helpers', () => {
     expect(formatDateLong('2026-01-05T00:00:00+09:00')).toBe('2026년 1월 5일');
     expect(formatDate(null)).toBe('');
     expect(formatDate('not-a-date')).toBe('');
+  });
+
+  it('formats a KST date-time as YYYY.MM.DD HH:mm with 24-hour time', () => {
+    // 2026-12-20 15:30 UTC = 2026-12-21 00:30 KST
+    expect(formatDateTime('2026-12-20T15:30:00Z')).toBe('2026.12.21 00:30');
+    expect(formatDateTime('2026-12-20T05:07:00Z')).toBe('2026.12.20 14:07');
+    expect(formatDateTime(null)).toBe('');
+    expect(formatDateTime('not-a-date')).toBe('');
   });
 
   it('formats counts with grouping', () => {

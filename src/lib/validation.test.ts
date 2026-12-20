@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LIMITS,
   mapAuthError,
   normalizePlatforms,
+  validateCommentBody,
   validateProfileForm,
   validateServiceForm,
 } from './validation';
@@ -92,5 +94,24 @@ describe('validateProfileForm', () => {
     expect(validateProfileForm({ ...validProfile, websiteUrl: 'http://example.com' }).websiteUrl).toBeUndefined();
     expect(validateProfileForm({ ...validProfile, websiteUrl: 'example.com' }).websiteUrl).toBeTruthy();
     expect(validateProfileForm({ ...validProfile, websiteUrl: 'javascript:alert(1)' }).websiteUrl).toBeTruthy();
+  });
+});
+
+describe('validateCommentBody', () => {
+  it('accepts a typical comment', () => {
+    expect(validateCommentBody('유용하게 잘 쓰고 있어요.')).toBeNull();
+    expect(LIMITS.commentBody).toBe(1000);
+  });
+
+  it('rejects empty or whitespace-only comments', () => {
+    expect(validateCommentBody('')).toBeTruthy();
+    expect(validateCommentBody('   \n\t ')).toBeTruthy();
+  });
+
+  it('measures the limit after trimming (same as the DB check)', () => {
+    expect(validateCommentBody('a'.repeat(1000))).toBeNull();
+    expect(validateCommentBody('  ' + 'a'.repeat(1000) + '  ')).toBeNull();
+    expect(validateCommentBody('a'.repeat(1001))).toBeTruthy();
+    expect(validateCommentBody('  ' + 'a'.repeat(1001) + '  ')).toBeTruthy();
   });
 });

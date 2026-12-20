@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ServiceCard } from '../components/ServiceCard';
 import { ServiceLogo } from '../components/ServiceLogo';
 import { ProfileAvatar } from '../components/ProfileAvatar';
+import { CommentsSection } from '../components/CommentsSection';
 import { EmptyState, ErrorBanner } from '../components/EmptyState';
 import { Modal } from '../components/Modal';
 import { GoogleIcon, HeartIcon, ShareIcon, FlagIcon, ExternalIcon, AlertIcon, EditIcon, ArrowRightIcon } from '../components/icons';
@@ -483,6 +484,12 @@ export function ServiceDetailPage() {
             </p>
           </aside>
         </div>
+
+        <CommentsSection
+          serviceId={service.id}
+          serviceOwnerId={service.owner_id}
+          returnTo={`/s/${service.slug}`}
+        />
 
         {related.length > 0 ? (
           <section className="related section" aria-labelledby="related-title">

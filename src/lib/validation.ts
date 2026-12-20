@@ -22,6 +22,7 @@ export const LIMITS = {
   reportReason: 200,
   reportDetail: 1000,
   rejectReason: 300,
+  commentBody: 1000,
 } as const;
 
 const PRICING_VALUES = ['', 'free', 'freemium', 'paid'];
@@ -105,6 +106,20 @@ export function validateProfileForm(input: ProfileFormInput): ProfileFormErrors 
   }
 
   return errors;
+}
+
+/**
+ * Mirrors the service_comments body check in schema.sql §14:
+ * char_length(trim(body)) between 1 and 1000.
+ * Returns a Korean error message when invalid, or null when valid.
+ */
+export function validateCommentBody(body: string): string | null {
+  const trimmed = body.trim();
+  if (!trimmed) return '댓글 내용을 입력해 주세요.';
+  if (trimmed.length > LIMITS.commentBody) {
+    return `댓글은 ${LIMITS.commentBody}자 이하로 입력해 주세요.`;
+  }
+  return null;
 }
 
 export function normalizePlatforms(platforms: string[]): string[] {

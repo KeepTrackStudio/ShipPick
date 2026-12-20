@@ -84,6 +84,23 @@ export interface Profile {
   updated_at?: string;
 }
 
+/** Minimal comment author profile. */
+export interface CommentAuthor {
+  display_name: string;
+  avatar_url: string | null;
+}
+
+/** Service detail page comment (schema.sql §14). `parent_id` is null for top-level comments; replies are one level deep. */
+export interface ServiceComment {
+  id: string;
+  service_id: string;
+  user_id: string;
+  parent_id: string | null;
+  body: string;
+  created_at: string;
+  updated_at: string;
+}
+
 /** Payload sent to `services` insert or `update_my_service` RPC. */
 export interface ServicePayload {
   name: string;

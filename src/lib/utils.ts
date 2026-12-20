@@ -12,6 +12,16 @@ const KST_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+const KST_DATETIME_FORMATTER = new Intl.DateTimeFormat('en-CA', {
+  timeZone: KST_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
 function partsToRecord(parts: Intl.DateTimeFormatPart[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of parts) out[part.type] = part.value;
@@ -36,6 +46,14 @@ export function formatDate(iso: string | null | undefined): string {
   if (!d) return '';
   const p = partsToRecord(KST_DATE_FORMATTER.formatToParts(d));
   return `${p.year}.${p.month}.${p.day}`;
+}
+
+/** 2026.12.20 20:31 (KST). Returns an empty string for missing/invalid dates. */
+export function formatDateTime(iso: string | null | undefined): string {
+  const d = parseDate(iso);
+  if (!d) return '';
+  const p = partsToRecord(KST_DATETIME_FORMATTER.formatToParts(d));
+  return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`;
 }
 
 /** 2026년 12월 20일 (KST). */
