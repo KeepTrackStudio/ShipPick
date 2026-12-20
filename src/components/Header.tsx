@@ -113,13 +113,15 @@ export function Header() {
             <span className="skeleton header-auth-skeleton" aria-hidden="true" />
           ) : user ? (
             <>
-              {avatarUrl ? (
-                <img className="avatar" src={avatarUrl} alt="" width={28} height={28} referrerPolicy="no-referrer" />
-              ) : (
-                <span className="avatar avatar--fallback" aria-hidden="true">
-                  {Array.from(displayName)[0]?.toUpperCase() ?? 'U'}
-                </span>
-              )}
+              <Link to={`/u/${user.id}`} className="avatar-link" aria-label="내 프로필 보기" title="내 프로필 보기">
+                {avatarUrl ? (
+                  <img className="avatar" src={avatarUrl} alt="" width={28} height={28} referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="avatar avatar--fallback" aria-hidden="true">
+                    {Array.from(displayName)[0]?.toUpperCase() ?? 'U'}
+                  </span>
+                )}
+              </Link>
               <NavLink to="/me" className={({ isActive }) => `nav-link nav-link--user${isActive ? ' is-active' : ''}`}>
                 내 대시보드
               </NavLink>
@@ -165,6 +167,9 @@ export function Header() {
                 <>
                   <Link to="/me" className="mobile-link">
                     내 대시보드
+                  </Link>
+                  <Link to={`/u/${user.id}`} className="mobile-link">
+                    내 프로필
                   </Link>
                   {isAdmin ? (
                     <Link to="/admin" className="mobile-link">

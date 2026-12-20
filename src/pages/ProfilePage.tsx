@@ -9,11 +9,14 @@ import { supabase } from '../lib/supabase';
 import type { Profile, ServiceWithCategory } from '../lib/types';
 import { displayUrl, formatNumber, isHttpUrl } from '../lib/utils';
 import { usePageTitle } from '../lib/hooks';
+import { useAuth } from '../context/AuthContext';
 
 const SERVICE_SELECT = '*, category:categories(id, slug, name)';
 
 export function ProfilePage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const isOwner = Boolean(user && id && user.id === id);
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [services, setServices] = useState<ServiceWithCategory[]>([]);
@@ -139,6 +142,11 @@ export function ProfilePage() {
             <p className="profile-bio profile-bio--empty">아직 소개가 없어요.</p>
           )}
           <div className="profile-actions">
+            {isOwner ? (
+              <Link to="/me/profile" className="btn btn-sm btn-coral">
+                프로필 편집
+              </Link>
+            ) : null}
             {hasWebsite ? (
               <a
                 className="btn btn-sm btn-outline profile-site"
