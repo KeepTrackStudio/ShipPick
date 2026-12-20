@@ -707,9 +707,23 @@ button {
 
 .card-title-wrap {
   min-width: 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.card-owner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  line-height: 0;
+}
+
+.card-owner .profile-avatar {
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.04);
 }
 
 .card-name {
