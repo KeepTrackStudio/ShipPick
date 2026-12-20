@@ -11,6 +11,7 @@ import { usePageTitle } from '../lib/hooks';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../lib/types';
 import { uploadServiceImage } from '../lib/upload';
+import { setOwnerProfileCache } from '../lib/ownerProfiles';
 import { validateImageFile } from '../lib/utils';
 import {
   PROFILE_LIMITS,
@@ -173,6 +174,10 @@ export function ProfileEditPage() {
       if (err) throw err;
 
       showToast('프로필을 저장했어요.', 'success');
+      setOwnerProfileCache(user.id, {
+        display_name: displayName.trim(),
+        avatar_url: finalAvatarUrl ?? null,
+      });
       navigate(`/u/${user.id}`);
     } catch {
       setFormError('프로필 저장에 실패했어요. 잠시 후 다시 시도해 주세요.');

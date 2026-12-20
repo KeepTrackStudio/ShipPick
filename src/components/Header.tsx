@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCategories } from '../context/CategoriesContext';
 import { useToast } from '../context/ToastContext';
 import { ChevronDownIcon, GoogleIcon, MenuIcon, XIcon } from './icons';
+import { useOwnerProfile } from '../lib/ownerProfiles';
 
 export function Header() {
   const { user, loading, isAdmin, signInWithGoogle, signOut } = useAuth();
@@ -51,12 +52,18 @@ export function Header() {
     }
   }
 
+  const profile = useOwnerProfile(user?.id);
   const displayName: string =
+    profile?.display_name?.trim() ||
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
     user?.email ||
     '내 계정';
-  const avatarUrl: string | undefined = user?.user_metadata?.avatar_url as string | undefined;
+  // Follow the profile edited on ShipPick (uploaded photo / removed photo);
+  // fall back to the Google account photo only before a profile row exists.
+  const avatarUrl: string | undefined = profile
+    ? (profile.avatar_url ?? undefined)
+    : ((user?.user_metadata?.avatar_url as string | undefined) || undefined);
 
   return (
     <header className="site-header">

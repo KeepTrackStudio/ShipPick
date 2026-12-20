@@ -12,6 +12,25 @@ export interface OwnerProfile {
 const cache = new Map<string, OwnerProfile | null>();
 // In-flight requests dedupe concurrent callers (e.g. React StrictMode double effects, card grids).
 const pending = new Map<string, Promise<OwnerProfile | null>>();
+// Subscribers (e.g. the header avatar) refresh when a profile is edited in this session.
+const listeners = new Set<() => void>();
+
+function notifyListeners(): void {
+  for (const listener of listeners) listener();
+}
+
+/** Replace the cached profile after the owner edits it (avatar/name) so UI updates immediately. */
+export function setOwnerProfileCache(id: string, profile: OwnerProfile): void {
+  cache.set(id, profile);
+  pending.delete(id);
+  notifyListeners();
+}
+
+export function invalidateOwnerProfile(id: string): void {
+  cache.delete(id);
+  pending.delete(id);
+  notifyListeners();
+}
 
 function toOwnerProfile(row: { display_name?: unknown; avatar_url?: unknown }): OwnerProfile {
   const displayName = typeof row.display_name === 'string' ? row.display_name : '';
@@ -81,6 +100,17 @@ export function useOwnerProfile(
     });
     return () => {
       cancelled = true;
+    };
+  }, [ownerId]);
+
+  useEffect(() => {
+    if (!ownerId) return undefined;
+    const onChange = () => {
+      if (cache.has(ownerId)) setProfile(cache.get(ownerId) ?? null);
+    };
+    listeners.add(onChange);
+    return () => {
+      listeners.delete(onChange);
     };
   }, [ownerId]);
 
