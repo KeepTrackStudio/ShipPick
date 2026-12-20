@@ -1,4 +1,6 @@
 # SPA fallback for static routes. Pages Functions (/s/*, /go/*, /sitemap.xml)
 # are served by function code — Cloudflare docs: _redirects rules do not apply
 # to requests served by Pages Functions, so function routes are unaffected.
+# Google Search Console HTML verification file: serve at its .html URL without Pages' pretty-URL redirect
+/google07514f83cfe39b60.html /google07514f83cfe39b60 200
 /* /index.html 200
