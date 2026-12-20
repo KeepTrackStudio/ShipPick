@@ -1,0 +1,8 @@
+# Cloudflare Pages project config — public values only (anon key is browser-safe).
+name = "shippick"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+[vars]
+SUPABASE_URL = "https://rqjijbhqipeqdeisctdk.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxamlqYmhxaXBlcWRlaXNjdGRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MzQzMzYsImV4cCI6MjExMzMxMDMzNn0.k7AKy6S87Wm3KMVELDYsHwq3hwo5oxODJrvTKwyMu9Y"

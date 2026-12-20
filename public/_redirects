@@ -1,0 +1,4 @@
+# SPA fallback for static routes. Pages Functions (/s/*, /go/*, /sitemap.xml)
+# are served by function code — Cloudflare docs: _redirects rules do not apply
+# to requests served by Pages Functions, so function routes are unaffected.
+/* /index.html 200
