@@ -146,7 +146,7 @@ export function HomePage() {
             </p>
             <p className="hero-promo">
               <span className="hero-promo-dot" aria-hidden="true" />
-              12월 31일까지 서비스 등록 무료
+              서비스 등록 무료
             </p>
             <div className="hero-cta">
               <Link to="/browse" className="btn btn-primary btn-lg">
