@@ -64,7 +64,7 @@ Wrangler는 프로젝트 루트의 `functions/`를 자동으로 읽고 `wrangler
 | `/s/:slug` | `ServiceDetailPage` | 서비스 상세. 방문(`/go/:slug` 새 탭), 좋아요 토글(낙관적 업데이트), 공유, 신고, 관련 서비스, 조회수 기록 |
 | `/submit` | `SubmitPage` | 로그인 게이트 + 서비스 등록 폼(이미지 업로드 포함) → 성공 화면 |
 | `/me` | `DashboardPage` | 내 서비스(모든 상태·사유·통계), 수정·삭제, 계정 삭제 |
-| `/me/services/:id/edit` | `EditServicePage` | 기존 값 채운 폼 재사용 → `update_my_service` RPC (저장 시 다시 승인 대기) |
+| `/me/services/:id/edit` | `EditServicePage` | 기존 값 채운 폼 재사용 → `update_my_service` RPC (승인된 서비스는 수정해도 즉시 반영, 반려된 서비스만 재심사 대기) |
 | `/auth/callback` | `AuthCallbackPage` | Google OAuth 콜백. 세션 대기 후 원래 가려던 곳(또는 홈)으로 `replace` 이동 |
 | `/admin` | `AdminPage` | 관리자 전용(`is_admin()`). `?tab=pending\|services\|reports\|categories\|stats` |
 | `/terms`, `/privacy` | `TermsPage`, `PrivacyPage` | 이용약관·개인정보처리방침 초안 |
@@ -116,7 +116,7 @@ Wrangler는 프로젝트 루트의 `functions/`를 자동으로 읽고 `wrangler
 - 클라이언트 사전 검증: MIME(`image/png|jpeg|webp|gif`) + 2MB 이하. 업로드 경로: `service-media/${user.id}/${uuid}.${ext}` → `getPublicUrl`.
 - `services` insert에서는 `status`를 보내지 않으며, DB 트리거(`services_prepare`)가 `pending`으로 강제합니다.
 - URL 유니크 인덱스 위반(`23505`)은 "이미 등록되었거나 심사 중인 URL" 안내로 바꿔 보여줍니다.
-- 수정 저장은 `supabase.rpc('update_my_service', { p_service_id, p_name, ..., p_pricing, p_platforms })`만 사용하며, 저장 시 상태가 `pending`으로 돌아갑니다(화면에 안내).
+- 수정 저장은 `supabase.rpc('update_my_service', { p_service_id, p_name, ..., p_pricing, p_platforms })`만 사용합니다. 저장 시 상태는 `approved`→`approved`(즉시 반영), `pending`→`pending`, `rejected`→`pending`(재심사·`reject_reason` 초기화), `hidden`→`hidden`으로 유지/전환됩니다(화면에 안내).
 
 ### 관리자 (`/admin`)
 

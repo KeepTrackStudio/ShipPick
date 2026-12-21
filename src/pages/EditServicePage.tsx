@@ -83,7 +83,14 @@ export function EditServicePage() {
       throw new Error(`수정 내용을 저장하지 못했어요: ${err.message}`);
     }
     setSaved(true);
-    showToast('수정한 내용을 저장했어요. 관리자 승인 후 다시 공개돼요.', 'success');
+    showToast(
+      service?.status === 'approved'
+        ? '수정한 내용을 바로 반영했어요.'
+        : service?.status === 'hidden'
+          ? '수정한 내용을 저장했어요. 비공개 상태는 그대로 유지돼요.'
+          : '수정한 내용을 저장했어요. 관리자 승인 후 공개돼요.',
+      'success',
+    );
     window.scrollTo({ top: 0 });
   }
 
@@ -140,6 +147,54 @@ export function EditServicePage() {
   }
 
   if (saved) {
+    if (service.status === 'approved') {
+      return (
+        <div className="container page">
+          <section className="success-card card">
+            <span className="success-mark" aria-hidden="true">
+              <CheckIcon size={28} />
+            </span>
+            <h1>수정 내용을 바로 반영했어요</h1>
+            <p className="success-lead">별도 승인 없이 서비스 페이지에 바로 반영됐어요.</p>
+            <p className="muted-text">
+              수정한 내용은 서비스 페이지에서 바로 확인할 수 있어요.
+            </p>
+            <div className="success-actions">
+              <Link to={`/s/${service.slug}`} className="btn btn-coral">
+                서비스 페이지 보기
+              </Link>
+              <Link to="/me" className="btn btn-outline">
+                내 대시보드로 가기
+              </Link>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    if (service.status === 'hidden') {
+      return (
+        <div className="container page">
+          <section className="success-card card">
+            <span className="success-mark" aria-hidden="true">
+              <CheckIcon size={28} />
+            </span>
+            <h1>수정 내용을 저장했어요</h1>
+            <p className="success-lead">비공개 상태는 그대로 유지돼요.</p>
+            <p className="muted-text">
+              관리자가 비공개로 설정한 서비스라 수정한 내용은 저장됐지만 탐색 페이지에는 공개되지 않아요.
+            </p>
+            <div className="success-actions">
+              <Link to="/me" className="btn btn-coral">
+                내 대시보드로 가기
+              </Link>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    const wasPending = service.status === 'pending';
     return (
       <div className="container page">
         <section className="success-card card">
@@ -147,10 +202,19 @@ export function EditServicePage() {
             <CheckIcon size={28} />
           </span>
           <h1>수정 내용을 저장했어요</h1>
-          <p className="success-lead">관리자 승인 후 다시 공개돼요.</p>
+          <p className="success-lead">{wasPending ? '관리자 승인 후 공개돼요.' : '관리자 승인 후 다시 공개돼요.'}</p>
           <p className="muted-text">
-            수정한 서비스는 다시 <strong>승인 대기</strong> 상태가 되고, 관리자가 확인한 뒤 탐색 페이지에 다시
-            공개돼요.
+            {wasPending ? (
+              <>
+                수정한 서비스는 <strong>승인 대기</strong> 상태로 남아 있고, 관리자가 확인한 뒤 탐색 페이지에
+                공개돼요.
+              </>
+            ) : (
+              <>
+                수정한 서비스는 다시 <strong>승인 대기</strong> 상태가 되고, 관리자가 확인한 뒤 탐색 페이지에
+                다시 공개돼요.
+              </>
+            )}
           </p>
           <div className="success-actions">
             <Link to="/me" className="btn btn-coral">
@@ -203,10 +267,20 @@ export function EditServicePage() {
         cancelLabel="취소하고 대시보드로"
         onCancel={() => window.history.back()}
         notice={
-          <>
-            수정한 내용은 <strong>다시 관리자 승인</strong>을 받아야 공개돼요. 저장하면 상태가 ‘승인 대기’로
-            바뀌고, 승인 전까지는 탐색 페이지에 노출되지 않아요.
-          </>
+          service.status === 'approved' ? (
+            <>
+              이미 승인된 서비스는 수정하면 <strong>별도 승인 없이 바로 반영</strong>돼요.
+            </>
+          ) : service.status === 'hidden' ? (
+            <>
+              관리자가 비공개로 설정한 서비스는 수정해도 <strong>비공개 상태가 그대로 유지</strong>돼요.
+            </>
+          ) : (
+            <>
+              수정한 내용은 <strong>다시 관리자 승인</strong>을 받아야 공개돼요. 저장하면 상태가 ‘승인 대기’로
+              바뀌고, 승인 전까지는 탐색 페이지에 노출되지 않아요.
+            </>
+          )
         }
         onSubmit={handleSubmit}
       />
